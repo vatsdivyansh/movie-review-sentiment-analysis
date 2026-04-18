@@ -1,27 +1,12 @@
-# CineRead — Movie Sentiment Analyser
-An end-to-end Machine Learning pipeline that scrapes IMDB movie reviews, trains a custom Bidirectional LSTM in PyTorch, and serves predictions via a beautifully designed FastAPI backend.
-## Project Structure
-All data science and exploratory work is done cleanly inside Jupyter Notebooks (`/notebooks`), maintaining a robust separation from the production web deployment (`/app`).
-- `notebooks/01_Data_Collection.ipynb` - BeautifulSoup scraper for IMDB data.
-- `notebooks/02_EDA_and_Preprocessing.ipynb` - Data visualisztion, cleaning, and vocabulary building.
-- `notebooks/03_Model_Training_LSTM.ipynb` - PyTorch Bidirectional LSTM architecture & training loop.
-- `app/` - The production FastAPI backend and Dark-Glassmorphism frontend.
-## Quickstart
-1. **Install Requirements**
-```bash
-pip install -r requirements.txt
-```
-2. **Run Notebooks (Optional, to retrain)**
-Launch Jupyter and run the notebooks sequentially:
-```bash
-jupyter notebook
-```
-3. **Start the Web App**
-```bash
-cd app
-uvicorn app:app --reload --port 8000
-```
-Open `http://localhost:8000` to interact with the premium CineRead UI.
-## Model Details
-- **Architecture:** PyTorch Bidirectional LSTM (2 Layers). Unidirectional LSTMs only interpret words left-to-right. Using a Bi-LSTM ensures the network catches contextual subtleties (e.g., negations like "not as bad as it seems") by reading the sequence in both directions.
-- **Layers:** 128-dim Embedding -> 256-dim Bi-LSTM -> Dropout(0.4) -> Linear output.
+Demo Link: **https://huggingface.co/spaces/divyanshvats2004/movie-sentiment-analysis**
+
+Project Highlights & Architecture: 
+1. Web Scraping Data Collection: Utilized BeautifulSoup4 to programmatically scrape raw, unstructured user movie reviews directly from the web to simulate real-world text inference.
+2. EDA & Preprocessing: Built a Data Science pipeline utilizing Pandas and regex to heavily clean noisy HTML artifacts, standardize casing, strip special characters, and mathematically tokenize the vocabulary.
+3. Three Tiered Model Training: Designed and trained three entirely different ML architectures to compare capabilities:
+Logistic Regression (TF-IDF) (Validation Acc: ~89%) — Fast, algorithmic baseline.
+Custom PyTorch Bi-LSTM (Validation Acc: ~88%) — Deep learning sequential mapping.
+HuggingFace DistilBERT (Validation Acc: ~91.5%) — State-of-the-Art Transformer providing complex syntactic context.
+4. Architectural Comparison: When testing contextual edge-cases like "Not a good movie", both Logistic Regression and standard LSTMs failed by heavily predicting the word "good". The DistilBERT model cleanly succeeded, utilizing its Self-Attention mechanism to properly link the negation ("not") to the adjective, resolving the redundancy pipeline entirely.
+5. Production Interface: The selected models are wrapped behind a high-performance FastAPI Python web server, which seamlessly routes requests from a custom-built, modern HTML & CSS dark-glassmorphism user interface.
+  
