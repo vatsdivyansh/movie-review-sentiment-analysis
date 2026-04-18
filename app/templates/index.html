@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineRead | Movie Sentiment Analyser</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff3b3b;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --bg-dark: #0a0a0c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #ff3b3b, #ff8a00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 59, 59, 0.1);
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff3b3b 0%, #ff1f1f 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 59, 59, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 59, 59, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+        }
+
+        .result-container.active {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .positive {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .neutral {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .negative {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+            display: flex;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+
+        .pos-fill { background: #10b981; }
+        .neu-fill { background: #f59e0b; }
+        .neg-fill { background: #ef4444; }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--text-main);
+            margin-top: 4px;
+        }
+
+        /* Loading animation */
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Model Selector */
+        .model-selector {
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .model-selector select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .model-selector select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(255, 59, 59, 0.1);
+        }
+
+        .model-selector select option {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            padding: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1 style="font-size: 2.2rem">Movie Review Sentiment Analysis</h1>
+            <p>Compare traditional ML vs Modern NLP architectures in real-time</p>
+        </div>
+
+        <div class="model-selector">
+            <label for="modelSelect" style="display: block; margin-bottom: 10px; color: var(--text-muted); font-size: 0.95rem; font-weight: 600;">Select the model to predict</label>
+            <select id="modelSelect">
+                <option value="LSTM">2) LSTM (Baseline DL)</option>
+                <option value="LogReg">1) Logistic Regression (Fast ML)</option>
+                <option value="DistilBERT" selected>3) DistilBERT (High Accuracy Transformer)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <textarea id="reviewInput" placeholder="Enter a movie review here... e.g. 'An absolutely stunning masterpiece, the cinematography was breathtaking!'"></textarea>
+        </div>
+
+        <button id="analyzeBtn">
+            <span id="btnText">Analyze Sentiment</span>
+            <div id="loader" class="loader"></div>
+        </button>
+
+        <div id="result" class="result-container">
+            <div style="text-align: center;">
+                <div id="predictionBadge" class="prediction-badge">Positive</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div>Positive</div>
+                    <div id="posValue" class="stat-value">0%</div>
+                </div>
+                <div class="stat-item">
+                    <div>Negative</div>
+                    <div id="negValue" class="stat-value">0%</div>
+                </div>
+            </div>
+
+            <div class="bar-bg" style="margin-top: 15px;">
+                <div id="posBar" class="bar-fill pos-fill"></div>
+                <div id="negBar" class="bar-fill neg-fill"></div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('analyzeBtn').addEventListener('click', async () => {
+            const text = document.getElementById('reviewInput').value;
+            if (!text.trim()) return;
+
+            const modelType = document.getElementById('modelSelect').value;
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader');
+            const resultDiv = document.getElementById('result');
+            
+            // UI Loading state
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            resultDiv.classList.remove('active');
+
+            // Reset bars
+            document.getElementById('posBar').style.width = '0%';
+            document.getElementById('negBar').style.width = '0%';
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text, model_type: modelType })
+                });
+                
+                const data = await response.json();
+                
+                // Update UI with results
+                const badge = document.getElementById('predictionBadge');
+                badge.textContent = data.sentiment;
+                
+                if (data.sentiment === 'Positive') badge.className = 'prediction-badge positive';
+                else badge.className = 'prediction-badge negative';
+
+                document.getElementById('posValue').textContent = `${data.confidence_pos.toFixed(1)}%`;
+                document.getElementById('negValue').textContent = `${data.confidence_neg.toFixed(1)}%`;
+                
+                // Animate stacked bars
+                setTimeout(() => {
+                    document.getElementById('posBar').style.width = `${data.confidence_pos}%`;
+                    document.getElementById('negBar').style.width = `${data.confidence_neg}%`;
+                }, 100);
+
+                resultDiv.classList.add('active');
+            } catch (error) {
+                alert("Error analyzing sentiment. Ensure the model is loaded.");
+            } finally {
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+jinja2
+pydantic
+torch
+torchvision
+torchaudio
+pandas
+beautifulsoup4
+requests
+matplotlib
+seaborn
+scikit-learn
+ipykernel
+transformers
+joblib
+accelerate
